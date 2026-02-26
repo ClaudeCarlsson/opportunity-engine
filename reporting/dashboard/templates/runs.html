@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Pipeline Runs — Opportunity Engine{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold text-gray-900 mb-6">Pipeline Runs</h1>
+
+<div class="bg-white rounded-lg shadow overflow-hidden">
+    {% if runs %}
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Started</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Finished</th>
+                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
+                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Signals</th>
+                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Pains</th>
+                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Opportunities</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Cost</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for run in runs %}
+            <tr>
+                <td class="px-6 py-4 text-sm text-gray-500">#{{ run.id }}</td>
+                <td class="px-6 py-4 text-sm text-gray-700">{{ run.started_at.strftime('%Y-%m-%d %H:%M') if run.started_at }}</td>
+                <td class="px-6 py-4 text-sm text-gray-700">{{ run.finished_at.strftime('%Y-%m-%d %H:%M') if run.finished_at else '—' }}</td>
+                <td class="px-6 py-4 text-center">
+                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
+                        {% if run.status == 'completed' %}bg-green-100 text-green-800
+                        {% elif run.status == 'running' %}bg-yellow-100 text-yellow-800
+                        {% else %}bg-red-100 text-red-800{% endif %}">
+                        {{ run.status }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-center text-sm">{{ run.signals_scraped }}</td>
+                <td class="px-6 py-4 text-center text-sm">{{ run.pains_extracted }}</td>
+                <td class="px-6 py-4 text-center text-sm">{{ run.opportunities_created }}</td>
+                <td class="px-6 py-4 text-right text-sm">${{ "%.4f"|format(run.total_cost_usd) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="px-5 py-12 text-center text-gray-500">
+        No pipeline runs yet. Run <code>python run.py full</code> to start.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

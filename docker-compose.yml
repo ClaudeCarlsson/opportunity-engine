@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: opportunity_engine
+      POSTGRES_USER: oe_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oe_user -d opportunity_engine"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  dashboard:
+    build: .
+    command: python run.py dashboard
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://oe_user:${POSTGRES_PASSWORD:-changeme}@db:5432/opportunity_engine
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+
+  pipeline:
+    build: .
+    command: python run.py full
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://oe_user:${POSTGRES_PASSWORD:-changeme}@db:5432/opportunity_engine
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+    profiles:
+      - pipeline
+
+  scheduler:
+    build: .
+    command: >
+      sh -c "echo '0 6 * * 1 cd /app && python run.py full >> /app/data/cron.log 2>&1' | crontab - && cron -f"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://oe_user:${POSTGRES_PASSWORD:-changeme}@db:5432/opportunity_engine
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+    profiles:
+      - scheduled
+
+volumes:
+  pgdata:

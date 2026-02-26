@@ -1,0 +1,14 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+data/opportunity_engine.db
+data/cache/
+data/reports/
+data/cron.log
+data/engine.log
+*.egg-info/
+dist/
+build/
+.pytest_cache/

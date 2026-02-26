@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Sources — Opportunity Engine{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold text-gray-900 mb-6">Data Sources</h1>
+
+<div class="bg-white rounded-lg shadow overflow-hidden">
+    {% if source_stats %}
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Source</th>
+                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Signals</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Last Scraped</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for source, count, last_scraped in source_stats %}
+            <tr>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center rounded-full bg-indigo-100 px-3 py-0.5 text-sm font-medium text-indigo-700">
+                        {{ source }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-center text-sm font-medium text-gray-900">{{ count }}</td>
+                <td class="px-6 py-4 text-sm text-gray-500">{{ last_scraped.strftime('%Y-%m-%d %H:%M') if last_scraped else 'Never' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="px-5 py-12 text-center text-gray-500">
+        No signals scraped yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

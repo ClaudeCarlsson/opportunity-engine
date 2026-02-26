@@ -1,0 +1,25 @@
+/* Custom styles for Opportunity Engine Dashboard */
+/* Tailwind handles most styling via CDN, these are extras */
+
+.score-bar {
+    transition: width 0.5s ease-in-out;
+}
+
+.htmx-indicator {
+    display: none;
+}
+
+.htmx-request .htmx-indicator {
+    display: inline-block;
+}
+
+/* Loading animation */
+.htmx-request {
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+/* Score color helpers */
+.score-high { color: #059669; }
+.score-mid { color: #d97706; }
+.score-low { color: #dc2626; }

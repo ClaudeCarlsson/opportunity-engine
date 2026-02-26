@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Opportunity Engine{% endblock %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+    <p class="mt-2 text-gray-600">Automated software opportunity discovery</p>
+</div>
+
+<!-- Stats cards -->
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+    <div class="bg-white overflow-hidden rounded-lg shadow px-5 py-5">
+        <dt class="text-sm font-medium text-gray-500 truncate">Raw Signals</dt>
+        <dd class="mt-1 text-3xl font-semibold text-gray-900">{{ total_signals }}</dd>
+    </div>
+    <div class="bg-white overflow-hidden rounded-lg shadow px-5 py-5">
+        <dt class="text-sm font-medium text-gray-500 truncate">Pain Points</dt>
+        <dd class="mt-1 text-3xl font-semibold text-gray-900">{{ total_pains }}</dd>
+    </div>
+    <div class="bg-white overflow-hidden rounded-lg shadow px-5 py-5">
+        <dt class="text-sm font-medium text-gray-500 truncate">Opportunities</dt>
+        <dd class="mt-1 text-3xl font-semibold text-indigo-600">{{ total_opps }}</dd>
+    </div>
+    <div class="bg-white overflow-hidden rounded-lg shadow px-5 py-5">
+        <dt class="text-sm font-medium text-gray-500 truncate">Total AI Cost</dt>
+        <dd class="mt-1 text-3xl font-semibold text-gray-900">${{ "%.2f"|format(total_cost) }}</dd>
+    </div>
+</div>
+
+{% if last_run %}
+<div class="bg-white rounded-lg shadow px-5 py-4 mb-8">
+    <h3 class="text-sm font-medium text-gray-500">Last Pipeline Run</h3>
+    <p class="mt-1">
+        <span class="text-sm text-gray-700">{{ last_run.started_at.strftime('%Y-%m-%d %H:%M') if last_run.started_at }}</span>
+        <span class="ml-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
+            {% if last_run.status == 'completed' %}bg-green-100 text-green-800
+            {% elif last_run.status == 'running' %}bg-yellow-100 text-yellow-800
+            {% else %}bg-red-100 text-red-800{% endif %}">
+            {{ last_run.status }}
+        </span>
+        <span class="ml-4 text-sm text-gray-500">
+            {{ last_run.signals_scraped }} signals |
+            {{ last_run.pains_extracted }} pains |
+            {{ last_run.opportunities_created }} opportunities |
+            ${{ "%.4f"|format(last_run.total_cost_usd) }}
+        </span>
+    </p>
+</div>
+{% endif %}
+
+<!-- Top opportunities -->
+<div class="bg-white rounded-lg shadow">
+    <div class="px-5 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Top Opportunities</h2>
+    </div>
+    {% if top_opps %}
+    <div class="divide-y divide-gray-200">
+        {% for opp in top_opps %}
+        <a href="/opportunity/{{ opp.id }}" class="block px-5 py-4 hover:bg-gray-50 transition">
+            <div class="flex items-center justify-between">
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-indigo-600 truncate">{{ opp.title }}</p>
+                    <p class="text-sm text-gray-500 truncate">{{ opp.description[:100] if opp.description else '' }}</p>
+                </div>
+                <div class="ml-4 flex items-center space-x-4">
+                    {% if opp.category %}
+                    <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">{{ opp.category }}</span>
+                    {% endif %}
+                    <span class="text-sm text-gray-500">{{ opp.signal_count }} signals</span>
+                    <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-bold
+                        {% if opp.overall_score >= 8 %}bg-green-100 text-green-800
+                        {% elif opp.overall_score >= 6 %}bg-yellow-100 text-yellow-800
+                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ "%.1f"|format(opp.overall_score) }}
+                    </span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="px-5 py-12 text-center text-gray-500">
+        No opportunities discovered yet. Run the pipeline to get started.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

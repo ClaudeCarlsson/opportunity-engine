@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Settings — Opportunity Engine{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold text-gray-900 mb-6">Settings</h1>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Configuration -->
+    <div class="bg-white rounded-lg shadow px-6 py-5">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Configuration</h2>
+        <dl class="divide-y divide-gray-200">
+            <div class="py-3 flex justify-between">
+                <dt class="text-sm text-gray-500">AI Model</dt>
+                <dd class="text-sm font-medium text-gray-900">{{ config.ai_model }}</dd>
+            </div>
+            <div class="py-3 flex justify-between">
+                <dt class="text-sm text-gray-500">Cost Limit</dt>
+                <dd class="text-sm font-medium text-gray-900">${{ "%.2f"|format(config.cost_limit) }}</dd>
+            </div>
+            <div class="py-3 flex justify-between">
+                <dt class="text-sm text-gray-500">Scrape Delay</dt>
+                <dd class="text-sm font-medium text-gray-900">{{ config.scrape_delay }}s</dd>
+            </div>
+            <div class="py-3 flex justify-between">
+                <dt class="text-sm text-gray-500">Max Posts/Source</dt>
+                <dd class="text-sm font-medium text-gray-900">{{ config.max_posts }}</dd>
+            </div>
+        </dl>
+        <p class="mt-4 text-xs text-gray-400">Edit <code>.env</code> file to change configuration.</p>
+    </div>
+
+    <!-- Scoring Weights -->
+    <div class="bg-white rounded-lg shadow px-6 py-5">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Scoring Weights</h2>
+        <form method="post" action="/settings/weights">
+            <div class="space-y-3">
+                {% for w in weights %}
+                <div class="flex items-center justify-between">
+                    <label class="text-sm text-gray-700 capitalize">{{ w.dimension }}</label>
+                    <div class="flex items-center space-x-2">
+                        <input type="range" name="weight_{{ w.dimension }}" min="0.1" max="3.0" step="0.1"
+                            value="{{ w.weight }}" class="w-32"
+                            oninput="this.nextElementSibling.textContent = parseFloat(this.value).toFixed(1)">
+                        <span class="text-sm font-medium text-gray-900 w-8">{{ "%.1f"|format(w.weight) }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4 flex space-x-3">
+                <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-500">Save Weights</button>
+            </div>
+            {% if weights %}
+            <p class="mt-2 text-xs text-gray-400">
+                Last updated: {{ weights[0].updated_at.strftime('%Y-%m-%d %H:%M') if weights[0].updated_at else 'Never' }}
+            </p>
+            {% endif %}
+        </form>
+    </div>
+</div>
+{% endblock %}

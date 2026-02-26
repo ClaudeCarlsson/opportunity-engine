@@ -1,0 +1,20 @@
+<tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='/opportunity/{{ opp.id }}'">
+    <td class="px-6 py-4">
+        <div class="text-sm font-medium text-indigo-600">{{ opp.title }}</div>
+    </td>
+    <td class="px-6 py-4 text-sm text-gray-500">{{ opp.category or '-' }}</td>
+    <td class="px-6 py-4 text-center text-sm text-gray-500">{{ opp.signal_count }}</td>
+    <td class="px-6 py-4 text-center">
+        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-bold
+            {% if opp.overall_score >= 8 %}bg-green-100 text-green-800
+            {% elif opp.overall_score >= 6 %}bg-yellow-100 text-yellow-800
+            {% else %}bg-gray-100 text-gray-800{% endif %}">
+            {{ "%.1f"|format(opp.overall_score) }}
+        </span>
+    </td>
+    <td class="px-6 py-4 text-center">
+        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-600">
+            {{ opp.status }}
+        </span>
+    </td>
+</tr>
